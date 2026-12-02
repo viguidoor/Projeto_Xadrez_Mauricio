@@ -1,4 +1,4 @@
-import tabuleiro
+import tabuleiro as tab
 
 def caminho_livre(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> bool:
     """
@@ -55,8 +55,12 @@ def movimento_torre(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c
         Retorna:                                                                          
              bool: Retorna True ou False dependendo do resultado da verificação.          
         """
+              #Verificando se o valor digitado pelo usuario é valido
+        if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+             return False
+                                                                              
                #Verificando se os indices do usuario são pelo menos 1 par igual e outro diferente.
-               #Sendo assim o movimento horizontal e vertical.
+               #Sendo assim o movimento horizontal e vertical.      
     
         if(l_atual == l_final and c_atual != c_final or
            l_atual != l_final and c_atual == c_final):
@@ -81,6 +85,9 @@ def movimento_bispo(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c
      Retorna:                                                                           
           bool: Retorna True ou False dependendo do resultado da verificação.           
       """    
+            #Verificando se o valor digitado pelo usuario é valido                           
+     if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+          return False                                                                      
 
                      # Calculando a distancia de linha e coluna percorrida, usando a função abs(),
                      # para converter os valores para positivo 

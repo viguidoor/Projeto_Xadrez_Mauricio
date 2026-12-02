@@ -1,173 +1,178 @@
-"""Funções de movimento do rei e do cavalo, cores e capturas."""
-
-from tabuleiro import posicao_valida
+import tabuleiro as tab
 
 
-def distancia(inicio: int, fim: int) -> int:
-    """Calcula a diferença entre dois números, sem retornar valor negativo."""
-    # Calcula a distância sem usar valores negativos.
-    if fim >= inicio:
-        return fim - inicio
+def mesma_cor(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> bool:
+    """
+    Verifica se as peças nas posições de origem e destino pertencem à mesma cor.
+
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 (lista de listas) representando o tabuleiro
+            com as peças e '#' nas casas vazias.
+        l_atual (int): Índice da linha da posição inicial.
+        c_atual (int): Índice da coluna da posição inicial.
+        l_final (int): Índice da linha da posição de destino.
+        c_final (int): Índice da coluna da posição de destino.
+
+    Retorna:
+        bool: True se ambas as casas contiverem peças da mesma cor (ambas
+            maiúsculas para brancas ou ambas minúsculas para pretas); False caso
+            contrário ou se alguma das casas estiver vazia ('#').
+    """
+                       # Verificando se as posições estão dentro dos limites do tabuleiro      
+    if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+        return False          
+                                                                 
+                       # Definindo a posição inicial e final e armazenando-as nas variaveis p_atual e p_final.
+    p_atual = tabuleiro[l_atual][c_atual]
+    p_final = tabuleiro[l_final][c_final]
+
+
+                       # Verificando se alguma das variaveis está vazia e retornando False 
+    if(p_atual == "#" or p_final == "#"):
+        return False
+
+                       # Verificando se a peça na posição inicial é branca ou preta utilizando a função IsUpper e IsLower!
+                       # Retornando False obrigatoriamente se ela não for Maiúscula ou Minúscula.
+    if(p_atual.isupper()):
+        cor_atual = "branca"
+    elif(p_atual.islower()):
+        cor_atual = "preta"
     else:
-        return inicio - fim
-
-
-def movimento_rei(origem, destino) -> bool:
-    """Verifica se o rei pode se deslocar da origem até o destino.
-
-    As posições seguem o formato [linha, coluna].
-    Retorna True se o deslocamento for válido, sem verificar xeque.
-    """
-    # A posição tem dois valores: linha e coluna.
-    linha_inicial = origem[0]
-    coluna_inicial = origem[1]
-    linha_final = destino[0]
-    coluna_final = destino[1]
-
-    # Confere se as duas posições estão dentro do tabuleiro.
-    if not posicao_valida(linha_inicial, coluna_inicial):
-        return False
-    if not posicao_valida(linha_final, coluna_final):
         return False
 
-    # Calcula quantas casas a peça percorre em cada direção.
-    casas_linha = distancia(linha_inicial, linha_final)
-    casas_coluna = distancia(coluna_inicial, coluna_final)
-
-    # Não permite que o rei fique na mesma casa.
-    if casas_linha == 0 and casas_coluna == 0:
+                       # Verificando se a peça na posição final é branca ou preta utilizando a função IsUpper e IsLower!
+                       # Retornando False obrigatoriamente se ela não for Maiúscula ou Minúscula                           
+    if(p_final.isupper()):
+        cor_final = "branca"
+    elif(p_final.islower()):            
+        cor_final = "preta"
+    else:
         return False
-
-    # O rei anda uma casa em qualquer direção, inclusive na diagonal.
-    # Aqui não é verificado se o rei está em xeque.
-    if casas_linha <= 1 and casas_coluna <= 1:
+                       # Verificando se a cor da peça na posição inicial e final coincidem,
+                       # Retornando True ou False com base no resultado.
+    if(cor_atual == cor_final):
         return True
+    else:
+        return False    
 
-    return False
-
-
-def movimento_cavalo(origem, destino) -> bool:
-    """Verifica se o cavalo realiza um movimento em L.
-
-    Recebe a origem e o destino no formato [linha, coluna].
-    Retorna True se o deslocamento for válido, ou False caso contrário.
+def captura_permitida(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> bool:
     """
-    # A posição tem dois valores: linha e coluna.
-    linha_inicial = origem[0]
-    coluna_inicial = origem[1]
-    linha_final = destino[0]
-    coluna_final = destino[1]
+    Verifica se é permitido realizar uma captura da posição inicial para a final.
 
-    # Confere se as duas posições estão dentro do tabuleiro.
-    if not posicao_valida(linha_inicial, coluna_inicial):
-        return False
-    if not posicao_valida(linha_final, coluna_final):
-        return False
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 (lista de listas) representando o tabuleiro
+            com as peças e '#' nas casas vazias.
+        l_atual (int): Índice da linha da posição inicial.
+        c_atual (int): Índice da coluna da posição inicial.
+        l_final (int): Índice da linha da posição de destino.
+        c_final (int): Índice da coluna da posição de destino.
 
-    # Calcula quantas casas a peça percorre em cada direção.
-    casas_linha = distancia(linha_inicial, linha_final)
-    casas_coluna = distancia(coluna_inicial, coluna_final)
-
-    # Movimento em L: duas casas em uma direção e uma na outra.
-    # O cavalo pode pular outras peças.
-    if casas_linha == 2 and casas_coluna == 1:
-        return True
-    if casas_linha == 1 and casas_coluna == 2:
-        return True
-
-    return False
-
-
-def mesma_cor(peca1: str, peca2: str) -> bool:
-    """Verifica se duas peças possuem a mesma cor.
-
-    Maiúsculas representam as brancas e minúsculas, as pretas.
-    Retorna False se alguma das casas estiver vazia.
+    Retorna:
+        bool: True se houver peça na origem e peça adversária no destino;
+            False caso contrário ou se alguma das casas estiver vazia ('#').
     """
-    # Casa vazia não tem cor.
-    if peca1 == "#" or peca2 == "#":
-        return False
+                         # Verificando se as posições estão dentro dos limites do tabuleiro      
+    if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+        return False                                                                       
 
-    # Letras maiúsculas representam as peças brancas.
-    if peca1.isupper() and peca2.isupper():
+                          # Definindo a posição inicial e final e armazenando-as nas variaveis p_atual e p_final.
+    p_atual = tabuleiro[l_atual][c_atual]
+    p_final = tabuleiro[l_final][c_final]
+                          # Verificando se alguma das variaveis está vazia e retornando False
+    if(p_atual == "#" or p_final == "#"):
+        return False     
+                          # Verificando se as peças na posição inicial e final são da mesma cor,
+                          # Utilizando a função mesma_cor() para verificar essa afirmação.
+    if(mesma_cor(tabuleiro, l_atual, c_atual, l_final, c_final) == False):
         return True
+    else:
+        return False
 
-    # Letras minúsculas representam as peças pretas.
-    if peca1.islower() and peca2.islower():
+def capturar_peca(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> list:
+    """
+    Executa a captura de uma peça adversária no tabuleiro, movendo a peça de
+    origem para o destino e esvaziando a casa inicial.
+
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 (lista de listas) representando o tabuleiro
+            com as peças e '#' nas casas vazias.
+        l_atual (int): Índice da linha da posição inicial (peça atacante).
+        c_atual (int): Índice da coluna da posição inicial (peça atacante).
+        l_final (int): Índice da linha da posição de destino (peça adversária).
+        c_final (int): Índice da coluna da posição de destino (peça adversária).
+
+    Retorna:
+        list: A matriz do tabuleiro atualizada após a captura (ou inalterada
+            caso a captura não seja permitida).
+    """
+                          # Verificando se as posições estão dentro dos limites do tabuleiro      
+    if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+        return tabuleiro                                                                       
+
+                          # Define a peça que está na posição inicial
+    p_atual = tabuleiro[l_atual][c_atual]
+                          # Verifica se a captura na posição final é permitida pela função captura_permitida()
+    if(captura_permitida(tabuleiro, l_atual, c_atual, l_final, c_final) == True):
+                          # Altera o caracter da posição final para a peça que estava na posição inicial,
+                          # e esvazia a posição inicial.
+        tabuleiro[l_final][c_final] = p_atual
+        tabuleiro[l_atual][c_atual] = "#"
+                          # Retorna o tabuleiro atualizado após a captura
+    return tabuleiro    
+
+def movimento_rei(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> bool:
+    """
+    Verifica se o deslocamento corresponde ao movimento do Rei
+    (no máximo uma casa em qualquer direção, sem permanecer parado).
+
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 (lista de listas) representando o tabuleiro.
+        l_atual (int): Índice da linha da posição inicial.
+        c_atual (int): Índice da coluna da posição inicial.
+        l_final (int): Índice da linha da posição de destino.
+        c_final (int): Índice da coluna da posição de destino.
+
+    Retorna:
+        bool: True se o Rei se mover até 1 casa em linha, coluna ou diagonal; False caso contrário.
+    """
+                   # Verificando se as posições estão dentro dos limites do tabuleiro
+    if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+        return False
+
+                    # Calcula a distância absoluta percorrida em linha e coluna em qualquer direção.
+    l_percorrida = abs(l_final - l_atual)
+    c_percorrida = abs(c_final - c_atual)
+                    # Garante que não ultrapasse 1 casa em nenhum eixo e que houve deslocamento real (não ficou na mesma casa).
+    if(l_percorrida <= 1 and c_percorrida <= 1 and (l_percorrida > 0 or c_percorrida > 0)):
         return True
+    else:
+        return False
 
-    return False
-
-
-def captura_permitida(tabuleiro: list, origem, destino) -> bool:
-    """Verifica se existem duas peças de cores diferentes em posições válidas.
-
-    Recebe a matriz do tabuleiro e as coordenadas de origem e destino.
-    Retorna True se a captura for permitida pela ocupação e pela cor.
-    Não verifica o movimento da peça nem altera o tabuleiro.
+def movimento_cavalo(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> bool:
     """
-    # A posição tem dois valores: linha e coluna.
-    linha_inicial = origem[0]
-    coluna_inicial = origem[1]
-    linha_final = destino[0]
-    coluna_final = destino[1]
+    Verifica se o deslocamento corresponde ao movimento em 'L' do Cavalo
+    (duas casas em um eixo e uma casa no outro).
 
-    # Confere se as duas posições estão dentro do tabuleiro.
-    if not posicao_valida(linha_inicial, coluna_inicial):
-        return False
-    if not posicao_valida(linha_final, coluna_final):
-        return False
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 (lista de listas) representando o tabuleiro.
+        l_atual (int): Índice da linha da posição inicial.
+        c_atual (int): Índice da coluna da posição inicial.
+        l_final (int): Índice da linha da posição de destino.
+        c_final (int): Índice da coluna da posição de destino.
 
-    # A peça não pode capturar a si mesma.
-    if linha_inicial == linha_final and coluna_inicial == coluna_final:
-        return False
-
-    # Busca as peças nas duas posições da matriz.
-    peca_origem = tabuleiro[linha_inicial][coluna_inicial]
-    peca_destino = tabuleiro[linha_final][coluna_final]
-
-    # Para existir uma captura, as duas casas precisam ter peças.
-    if peca_origem == "#" or peca_destino == "#":
-        return False
-
-    # Não pode capturar peça da mesma cor.
-    if mesma_cor(peca_origem, peca_destino):
-        return False
-
-    return True
-
-
-def capturar_peca(tabuleiro: list, origem, destino) -> bool:
-    """Realiza a captura e atualiza a matriz do tabuleiro.
-
-    Verifica a captura e valida o deslocamento do rei ou do cavalo.
-    Os movimentos das demais peças devem ser validados fora desta função.
-    Retorna True se a captura ocorrer, ou False caso contrário.
+    Retorna:
+        bool: True se o movimento seguir o formato em 'L'; False caso contrário.
     """
-    # Antes de mover, verifica as posições, as peças e suas cores.
-    if not captura_permitida(tabuleiro, origem, destino):
+                   # Verificando se as posições estão dentro dos limites do tabuleiro      
+    if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
+        return False                                                                       
+
+                    # Calcula a distância absoluta percorrida em linhas e colunas (ignora o sentido do movimento).
+    l_percorrida = abs(l_final - l_atual)
+    c_percorrida = abs(c_final - c_atual)
+                    # Verifica se o deslocamento forma um 'L' (2 casas em um eixo e 1 no outro); não exige caminho livre pois o Cavalo salta peças.
+    if((l_percorrida == 2 and c_percorrida == 1) or
+       (l_percorrida == 1 and c_percorrida == 2)):
+        return True
+    else:
         return False
-
-    # A posição tem dois valores: linha e coluna.
-    linha_inicial = origem[0]
-    coluna_inicial = origem[1]
-    linha_final = destino[0]
-    coluna_final = destino[1]
-
-    peca = tabuleiro[linha_inicial][coluna_inicial]
-
-    # Valida o movimento do rei, seja branco ou preto.
-    if peca == "R" or peca == "r":
-        if not movimento_rei(origem, destino):
-            return False
-
-    # Valida o movimento do cavalo, seja branco ou preto.
-    if peca == "C" or peca == "c":
-        if not movimento_cavalo(origem, destino):
-            return False
-
-    # Coloca a peça atacante no destino e deixa a origem vazia.
-    # Os movimentos das outras peças não são validados nesta função.
-    tabuleiro[linha_final][coluna_final] = peca
-    tabuleiro[linha_inicial][coluna_inicial] = "#"
-    return True

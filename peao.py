@@ -1,83 +1,119 @@
-def movimento_peao(tabuleiro, origem, destino):
-    linha_origem = origem[0]
-    coluna_origem = origem[1]
+import capturas
+import tabuleiro as tab
 
-    linha_destino = destino[0]
-    coluna_destino = destino[1]
 
-    # Verifica os limites do tabuleiro
-    if not (0 <= linha_origem < 8 and
-            0 <= coluna_origem < 8 and
-            0 <= linha_destino < 8 and
-            0 <= coluna_destino < 8):
+
+def movimento_peao(tabuleiro: list, l_atual: int, c_atual: int, l_final: int, c_final: int) -> bool:
+    """
+    Verifica se o deslocamento do peão (branco 'P' ou preto 'p') é válido,
+    considerando avanço de 1 casa, avanço de 2 casas na posição inicial,
+    captura na diagonal e bloqueio de movimento para trás.
+
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 representando o tabuleiro com as peças e '#' nas casas vazias.
+        l_atual (int): Índice da linha da posição inicial.
+        c_atual (int): Índice da coluna da posição inicial.
+        l_final (int): Índice da linha da posição de destino.
+        c_final (int): Índice da coluna da posição de destino.
+
+    Retorna:
+        bool: True se o movimento do peão for válido; False caso contrário.
+    """
+                                  # Verificando se as posições estão dentro dos limites do tabuleiro
+    if not (tab.posicao_valida(l_atual, c_atual) and tab.posicao_valida(l_final, c_final)):
         return False
+                                  # Definindo a quantidade de casas percorridas pelo peão em linha e coluna
+    l_percorrida = l_final - l_atual
+    c_percorrida = c_final - c_atual
+    
+                                 # Definindo a peça inicial, a peça no destino e verificando se a captura é permitida
+    peca_inicial = tabuleiro[l_atual][c_atual]
+    destino = tabuleiro[l_final][c_final]
+    captura_p = capturas.captura_permitida(tabuleiro, l_atual, c_atual, l_final, c_final)
 
-    # Identifica a peça ('P' = branco, 'p' = preto)
-    peca = tabuleiro[linha_origem][coluna_origem]
-
-    if peca == "P":
-        direcao = -1
-        linha_inicial = 6
-    elif peca == "p":
-        direcao = 1
-        linha_inicial = 1
-    else:
-        return False
-
-    if origem == destino:
-        return False
-
-    # Movimento para frente
-    if coluna_origem == coluna_destino:
-        if tabuleiro[linha_destino][coluna_destino] != "#":
-            return False
-
-        # Uma casa
-        if linha_destino == linha_origem + direcao:
-            return True
-
-        # Duas casas na primeira jogada
-        if (linha_origem == linha_inicial and
-                linha_destino == linha_origem + 2 * direcao):
-            linha_intermediaria = linha_origem + direcao
-            if tabuleiro[linha_intermediaria][coluna_origem] == "#":
+                                 # Verificando se o movimento do peão preto é válido de acordo com as regras do xadrez
+    if(peca_inicial == "p"):
+                                 # Verificando se o peão está na posição inicial (linha 1) e se o movimento é válido
+        if(l_atual == 1):
+            if((l_percorrida == 2 and c_percorrida == 0 and tabuleiro[l_atual + 1][c_atual] == "#" and  destino == "#") or
+               (l_percorrida == 1 and c_percorrida == 0 and destino == "#") or
+               (l_percorrida == 1 and (c_percorrida == 1 or c_percorrida == -1) and captura_p == True)):
                 return True
-
-    # Captura na diagonal
-    elif abs(coluna_destino - coluna_origem) == 1:
-        if linha_destino == linha_origem + direcao:
-            peca_destino = tabuleiro[linha_destino][coluna_destino]
-            if peca_destino != "#":
-                if peca == "P" and peca_destino.islower():
-                    return True
-                if peca == "p" and peca_destino.isupper():
-                    return True
-
-    return False
-
-
-# Controla os turnos
-def controlar_turno(tabuleiro, origem, turno_atual):
-    linha = origem[0]
-    coluna = origem[1]
-
-    peca = tabuleiro[linha][coluna]
-
-    if peca == "#":
+            else:
+                return False
+                                # Verificando se o movimento do peão é válido quando não está na posição inicial  
+        elif(l_percorrida == 1 and c_percorrida == 0 and destino == "#" or
+             l_percorrida == 1 and (c_percorrida == 1 or c_percorrida == -1) and captura_p == True):
+            return True
+        else:
+            return False
+                                # Verificando se o movimento do peão branco é válido de acordo com as regras do xadrez
+    elif(peca_inicial == "P"):
+        if(l_atual == 6):      
+                                # Verificando se o peão está na posição inicial (linha 6) e se o movimento é válido
+            if((l_percorrida == -2 and c_percorrida == 0 and tabuleiro[l_atual - 1][c_atual] == "#" and destino == "#") or
+               (l_percorrida == -1 and c_percorrida == 0 and destino == "#") or
+               (l_percorrida == -1 and (c_percorrida == 1 or c_percorrida == -1) and captura_p == True)): 
+                return True
+            else:
+                return False
+                                # Verificando se o movimento do peão é válido quando não está na posição inicial
+        elif(l_percorrida == -1 and c_percorrida == 0 and destino == "#" or    
+             l_percorrida == -1 and (c_percorrida == 1 or c_percorrida == -1) and captura_p == True):
+            return True      
+        else:           
+            return False
+    else:
         return False
 
-    if turno_atual == "B" and peca.isupper():
+
+def controlar_turno(tabuleiro: list, l_atual: int, c_atual: int, turno: int) -> bool:
+    """
+    Verifica se a peça selecionada na posição inicial pertence ao jogador
+    do turno atual (brancas ou pretas).
+
+    Parâmetros:
+        tabuleiro (list): Matriz 8x8 (lista de listas) representando o tabuleiro
+            com as peças e '#' nas casas vazias.
+        l_atual (int): Índice da linha da posição inicial.
+        c_atual (int): Índice da coluna da posição inicial.
+        turno (int): Indicador do turno atual (1 para as peças brancas/maiúsculas
+            e 2 para as peças pretas/minúsculas).
+
+    Retorna:
+        bool: True se a posição for válida, não estiver vazia ('#') e a cor da
+            peça corresponder ao jogador da vez; False caso contrário.
+    """          
+
+    if not (tab.posicao_valida(l_atual, c_atual)):
+        return False                                                                       
+
+    peca_atual = tabuleiro[l_atual][c_atual]
+
+    if(peca_atual == "#"):
+        return False
+
+    if(peca_atual.isupper() and turno == 1):
         return True
-
-    if turno_atual == "P" and peca.islower():
+    
+    elif(peca_atual.islower() and turno == 2):
         return True
-
-    return False
-
-
-# Alterna os turnos
-def trocar_turno(turno_atual):
-    if turno_atual == "B":
-        return "P"
     else:
-        return "B"
+        return False
+
+
+def trocar_turno(turno: int) -> int:
+    """
+    Alterna o turno entre o jogador das peças brancas e o jogador das peças pretas
+    após a conclusão de uma jogada válida.
+
+    Parâmetros:
+        turno (int): Indicador do turno atual (1 para brancas ou 2 para pretas).
+
+    Retorna:
+        int: O indicador do próximo jogador (2 se o turno atual for 1, ou 1 caso contrário).
+    """
+    
+    if turno == 1:
+        return 2
+    return 1   
