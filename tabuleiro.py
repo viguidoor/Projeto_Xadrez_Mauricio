@@ -128,7 +128,8 @@ def mostrar_tabuleiro(tabuleiro: list) -> None:
                 linha_impressao.append("\u2659 ")  
         indice = i
               
-        print((indice +1), "|", " ".join(linha_impressao), "|", (indice +1))
+                      # Mostra o mesmo índice (0 a 7) que o usuário digita
+        print((indice + 1), "|", " ".join(linha_impressao), "|", (indice + 1))
 
 
 def posicao_valida(linha: int, coluna: int) -> bool:

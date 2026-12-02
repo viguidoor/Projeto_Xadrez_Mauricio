@@ -15,16 +15,22 @@ while True:
         cor_turno = "Pretas"
 
     print("\n     Tabuleiro de Xadrez!")
+    print("    1  2  3  4  5  6  7  8")
     tab.mostrar_tabuleiro(tabuleiro)
+    print("    1  2  3  4  5  6  7  8")
     print(est_movimento)
     print(f"Turno das {cor_turno}")
 
     est_movimento = ""
 
-    l_inicial = int(input("Digite o número da linha de origem (0 a 7): "))
-    c_inicial = int(input("Digite o número da coluna de origem (0 a 7): "))
-    l_final = int(input("Digite o número da linha de destino (0 a 7): "))
-    c_final = int(input("Digite o número da coluna de destino (0 a 7): "))
+    try:
+        l_inicial = int(input("Digite o número da linha de origem (0 a 7): ")) - 1
+        c_inicial = int(input("Digite o número da coluna de origem (0 a 7): ")) - 1
+        l_final = int(input("Digite o número da linha de destino (0 a 7): ")) - 1
+        c_final = int(input("Digite o número da coluna de destino (0 a 7): ")) - 1
+    except ValueError:
+        est_movimento = "Digite apenas números!"
+        continue
 
     if tab.posicao_valida(l_inicial, c_inicial) and tab.posicao_valida(l_final, c_final):
         origem = (l_inicial, c_inicial)
